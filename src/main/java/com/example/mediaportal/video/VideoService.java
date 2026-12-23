@@ -1,6 +1,8 @@
 package com.example.mediaportal.video;
 
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,16 +25,19 @@ public class VideoService {
         return repository.findAll().stream().map(VideoResponse::from).toList();
     }
 
+    @Cacheable("videos")
     public VideoResponse getById(Long id) {
         return VideoResponse.from(findVideo(id));
     }
 
     @Transactional
+    @CacheEvict(value = "videos", key = "#id")
     public VideoResponse update(Long id, VideoRequest request) {
         return save(findVideo(id), request);
     }
 
     @Transactional
+    @CacheEvict("videos")
     public void delete(Long id) {
         repository.delete(findVideo(id));
     }

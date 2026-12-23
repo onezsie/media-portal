@@ -8,11 +8,17 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Bean;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.test.web.servlet.MockMvc;
+import org.testcontainers.containers.GenericContainer;
 
 import java.util.stream.Stream;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
@@ -23,13 +29,25 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class ContentApiTest {
 
+    @TestConfiguration(proxyBeanMethods = false)
+    static class RedisConfig {
+
+        @Bean
+        @ServiceConnection(name = "redis")
+        GenericContainer<?> redis() {
+            return new GenericContainer<>("redis:7-alpine").withExposedPorts(6379);
+        }
+    }
+
     private final MockMvc mvc;
     private final ObjectMapper mapper;
+    private final StringRedisTemplate redisTemplate;
 
     @Autowired
-    ContentApiTest(MockMvc mvc, ObjectMapper mapper) {
+    ContentApiTest(MockMvc mvc, ObjectMapper mapper, StringRedisTemplate redisTemplate) {
         this.mvc = mvc;
         this.mapper = mapper;
+        this.redisTemplate = redisTemplate;
     }
 
     static Stream<Arguments> contentExamples() {
@@ -68,22 +86,34 @@ class ContentApiTest {
 
         long id = mapper.readTree(result).get("id").asLong();
         String url = path + "/" + id;
+        String cacheKey = path.substring(path.lastIndexOf('/') + 1) + "::" + id;
         mvc.perform(get(url))
                 .andExpect(status().isOk())
                 .andExpect(content().json(result));
+        assertThat(redisTemplate.hasKey(cacheKey)).isTrue();
+        mvc.perform(get(url)).andExpect(content().json(result));
         mvc.perform(get(path))
                 .andExpect(status().isOk())
                 .andExpect(content().json("[" + result + "]"));
+        mvc.perform(head(url)).andExpect(status().isOk());
+        mvc.perform(get(url).accept("text/plain")).andExpect(status().isNotAcceptable());
+        mvc.perform(get("/api/popular"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].path").value(url))
+                .andExpect(jsonPath("$[0].views").value(2));
 
         mvc.perform(put(url).contentType(APPLICATION_JSON).content(update))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(id))
                 .andExpect(content().json(update));
+        assertThat(redisTemplate.hasKey(cacheKey)).isFalse();
         mvc.perform(get(url))
                 .andExpect(status().isOk())
                 .andExpect(content().json(update));
 
+        assertThat(redisTemplate.hasKey(cacheKey)).isTrue();
         mvc.perform(delete(url)).andExpect(status().isNoContent());
+        assertThat(redisTemplate.hasKey(cacheKey)).isFalse();
         mvc.perform(get(path)).andExpect(content().json("[]"));
         mvc.perform(get(url))
                 .andExpect(status().isNotFound())
@@ -92,6 +122,7 @@ class ContentApiTest {
         mvc.perform(put(url).contentType(APPLICATION_JSON).content(update))
                 .andExpect(status().isNotFound());
         mvc.perform(delete(url)).andExpect(status().isNotFound());
+        mvc.perform(get("/api/popular")).andExpect(content().json("[]"));
     }
 
     static Stream<Arguments> invalidContent() {

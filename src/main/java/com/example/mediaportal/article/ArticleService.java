@@ -1,6 +1,8 @@
 package com.example.mediaportal.article;
 
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,16 +25,19 @@ public class ArticleService {
         return repository.findAll().stream().map(ArticleResponse::from).toList();
     }
 
+    @Cacheable("articles")
     public ArticleResponse getById(Long id) {
         return ArticleResponse.from(findArticle(id));
     }
 
     @Transactional
+    @CacheEvict(value = "articles", key = "#id")
     public ArticleResponse update(Long id, ArticleRequest request) {
         return save(findArticle(id), request);
     }
 
     @Transactional
+    @CacheEvict("articles")
     public void delete(Long id) {
         repository.delete(findArticle(id));
     }

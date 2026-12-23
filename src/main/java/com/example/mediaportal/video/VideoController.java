@@ -1,6 +1,8 @@
 package com.example.mediaportal.video;
 
+import com.example.mediaportal.popularity.PopularityService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,13 +17,17 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/videos")
+@RequestMapping(VideoController.PATH)
 public class VideoController {
 
-    private final VideoService service;
+    static final String PATH = "/api/videos";
 
-    public VideoController(VideoService service) {
+    private final VideoService service;
+    private final PopularityService popularity;
+
+    public VideoController(VideoService service, PopularityService popularity) {
         this.service = service;
+        this.popularity = popularity;
     }
 
     @PostMapping
@@ -35,19 +41,24 @@ public class VideoController {
         return service.getAll();
     }
 
-    @GetMapping("/{id}")
-    public VideoResponse getById(@PathVariable Long id) {
-        return service.getById(id);
+    @GetMapping(value = "/{id}", produces = "application/json")
+    public synchronized VideoResponse getById(@PathVariable Long id, HttpMethod method) {
+        VideoResponse result = service.getById(id);
+        if (method == HttpMethod.GET) {
+            popularity.recordView(PATH + "/" + id);
+        }
+        return result;
     }
 
     @PutMapping("/{id}")
-    public VideoResponse update(@PathVariable Long id, @Valid @RequestBody VideoRequest request) {
+    public synchronized VideoResponse update(@PathVariable Long id, @Valid @RequestBody VideoRequest request) {
         return service.update(id, request);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
+    public synchronized void delete(@PathVariable Long id) {
         service.delete(id);
+        popularity.remove(PATH + "/" + id);
     }
 }

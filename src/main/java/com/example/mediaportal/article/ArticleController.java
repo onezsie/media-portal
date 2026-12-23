@@ -1,6 +1,8 @@
 package com.example.mediaportal.article;
 
+import com.example.mediaportal.popularity.PopularityService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,13 +17,17 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/articles")
+@RequestMapping(ArticleController.PATH)
 public class ArticleController {
 
-    private final ArticleService service;
+    static final String PATH = "/api/articles";
 
-    public ArticleController(ArticleService service) {
+    private final ArticleService service;
+    private final PopularityService popularity;
+
+    public ArticleController(ArticleService service, PopularityService popularity) {
         this.service = service;
+        this.popularity = popularity;
     }
 
     @PostMapping
@@ -35,19 +41,24 @@ public class ArticleController {
         return service.getAll();
     }
 
-    @GetMapping("/{id}")
-    public ArticleResponse getById(@PathVariable Long id) {
-        return service.getById(id);
+    @GetMapping(value = "/{id}", produces = "application/json")
+    public synchronized ArticleResponse getById(@PathVariable Long id, HttpMethod method) {
+        ArticleResponse result = service.getById(id);
+        if (method == HttpMethod.GET) {
+            popularity.recordView(PATH + "/" + id);
+        }
+        return result;
     }
 
     @PutMapping("/{id}")
-    public ArticleResponse update(@PathVariable Long id, @Valid @RequestBody ArticleRequest request) {
+    public synchronized ArticleResponse update(@PathVariable Long id, @Valid @RequestBody ArticleRequest request) {
         return service.update(id, request);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
+    public synchronized void delete(@PathVariable Long id) {
         service.delete(id);
+        popularity.remove(PATH + "/" + id);
     }
 }
