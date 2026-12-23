@@ -38,6 +38,11 @@ class ContentApiTest {
                         {"title":"Новинки", "body":"Книги декабря", "author":"Олег", "publicationDate":"2026-12-10"}
                         """, """
                         {"title":"Обзор", "body":"Новые книги", "author":"Мария", "publicationDate":"2026-12-11"}
+                        """),
+                arguments("/api/videos", """
+                        {"title":"Трейлер", "url":"https://example.org/trailer.mp4", "durationSeconds":90}
+                        """, """
+                        {"title":"Фильм", "url":"https://example.org/film.mp4", "durationSeconds":5400}
                         """)
         );
     }
@@ -83,7 +88,19 @@ class ContentApiTest {
         return Stream.of(
                 arguments("/api/articles", """
                         {"title":"   ", "body":"Текст", "author":"Олег", "publicationDate":"2026-12-10"}
-                        """, "title")
+                        """, "title"),
+                arguments("/api/videos", """
+                        {"title":"Трейлер", "url":"не ссылка", "durationSeconds":90}
+                        """, "url"),
+                arguments("/api/videos", """
+                        {"title":"Трейлер", "url":"https://example.org/trailer.mp4", "durationSeconds":0}
+                        """, "durationSeconds"),
+                arguments("/api/videos", """
+                        {"title":"Трейлер", "url":"https://", "durationSeconds":1}
+                        """, "url"),
+                arguments("/api/videos", """
+                        {"title":"Трейлер", "url":"https://:443/media.mp4", "durationSeconds":1}
+                        """, "url")
         );
     }
 
@@ -94,6 +111,15 @@ class ContentApiTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.detail", containsString(field)));
+    }
+
+    @Test
+    void rejectsFractionalDuration() throws Exception {
+        mvc.perform(post("/api/videos").contentType(APPLICATION_JSON).content("""
+                        {"title":"Трейлер", "url":"https://example.org/trailer.mp4", "durationSeconds":1.5}
+                        """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
     }
 
     @Test
