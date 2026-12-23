@@ -43,6 +43,16 @@ class ContentApiTest {
                         {"title":"Трейлер", "url":"https://example.org/trailer.mp4", "durationSeconds":90}
                         """, """
                         {"title":"Фильм", "url":"https://example.org/film.mp4", "durationSeconds":5400}
+                        """),
+                arguments("/api/podcasts", """
+                        {"title":"О кино", "episodes":[
+                            {"episodeNumber":1, "title":"Сценарий", "audioUrl":"https://example.org/1.mp3", "durationSeconds":80},
+                            {"episodeNumber":2, "title":"Съёмки", "audioUrl":"https://example.org/2.mp3", "durationSeconds":125}
+                        ]}
+                        """, """
+                        {"title":"История кино", "episodes":[
+                            {"episodeNumber":1, "title":"Истоки", "audioUrl":"https://example.org/3.mp3", "durationSeconds":300}
+                        ]}
                         """)
         );
     }
@@ -100,7 +110,23 @@ class ContentApiTest {
                         """, "url"),
                 arguments("/api/videos", """
                         {"title":"Трейлер", "url":"https://:443/media.mp4", "durationSeconds":1}
-                        """, "url")
+                        """, "url"),
+                arguments("/api/podcasts", """
+                        {"title":"О кино"}
+                        """, "episodes"),
+                arguments("/api/podcasts", """
+                        {"title":"О кино", "episodes":[null]}
+                        """, "episodes[0]"),
+                arguments("/api/podcasts", """
+                        {"title":"О кино", "episodes":[
+                            {"episodeNumber":0, "title":"Дебют", "audioUrl":"https://example.org/1.mp3", "durationSeconds":5}
+                        ]}
+                        """, "episodes[0].episodeNumber"),
+                arguments("/api/podcasts", """
+                        {"title":"О кино", "episodes":[
+                            {"episodeNumber":1, "title":"Дебют", "audioUrl":"https://:443/file.mp3", "durationSeconds":5}
+                        ]}
+                        """, "episodes[0].audioUrl")
         );
     }
 
