@@ -1,6 +1,7 @@
 package com.example.mediaportal.article;
 
 import com.example.mediaportal.popularity.PopularityService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
+@Tag(name = "Статьи")
 @RequestMapping(ArticleController.PATH)
 public class ArticleController {
 

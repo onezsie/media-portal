@@ -50,6 +50,17 @@ class ContentApiTest {
         this.redisTemplate = redisTemplate;
     }
 
+    @Test
+    void publishesApiDocumentation() throws Exception {
+        mvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.paths['/api/articles'].post").exists())
+                .andExpect(jsonPath("$.paths['/api/videos/{id}'].put").exists())
+                .andExpect(jsonPath("$.paths['/api/podcasts/{id}'].delete").exists())
+                .andExpect(jsonPath("$.paths['/api/popular'].get").exists());
+        mvc.perform(get("/swagger-ui/index.html")).andExpect(status().isOk());
+    }
+
     static Stream<Arguments> contentExamples() {
         return Stream.of(
                 arguments("/api/articles", """
