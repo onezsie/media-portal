@@ -32,7 +32,7 @@ public class VideoController {
         this.popularity = popularity;
     }
 
-    @PostMapping
+    @PostMapping(produces = "application/json")
     @ResponseStatus(HttpStatus.CREATED)
     public VideoResponse create(@Valid @RequestBody VideoRequest request) {
         return service.create(request);
@@ -52,7 +52,7 @@ public class VideoController {
         return result;
     }
 
-    @PutMapping("/{id}")
+    @PutMapping(value = "/{id}", produces = "application/json")
     public synchronized VideoResponse update(@PathVariable Long id, @Valid @RequestBody VideoRequest request) {
         return service.update(id, request);
     }

@@ -32,7 +32,7 @@ public class PodcastController {
         this.popularity = popularity;
     }
 
-    @PostMapping
+    @PostMapping(produces = "application/json")
     @ResponseStatus(HttpStatus.CREATED)
     public PodcastResponse create(@Valid @RequestBody PodcastRequest request) {
         return service.create(request);
@@ -52,7 +52,7 @@ public class PodcastController {
         return result;
     }
 
-    @PutMapping("/{id}")
+    @PutMapping(value = "/{id}", produces = "application/json")
     public synchronized PodcastResponse update(@PathVariable Long id, @Valid @RequestBody PodcastRequest request) {
         return service.update(id, request);
     }

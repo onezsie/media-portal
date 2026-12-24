@@ -32,7 +32,7 @@ public class ArticleController {
         this.popularity = popularity;
     }
 
-    @PostMapping
+    @PostMapping(produces = "application/json")
     @ResponseStatus(HttpStatus.CREATED)
     public ArticleResponse create(@Valid @RequestBody ArticleRequest request) {
         return service.create(request);
@@ -52,7 +52,7 @@ public class ArticleController {
         return result;
     }
 
-    @PutMapping("/{id}")
+    @PutMapping(value = "/{id}", produces = "application/json")
     public synchronized ArticleResponse update(@PathVariable Long id, @Valid @RequestBody ArticleRequest request) {
         return service.update(id, request);
     }

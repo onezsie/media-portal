@@ -97,6 +97,10 @@ class ContentApiTest {
 
         long id = mapper.readTree(result).get("id").asLong();
         String url = path + "/" + id;
+        mvc.perform(post(path).contentType(APPLICATION_JSON).content(input).accept("text/plain"))
+                .andExpect(status().isNotAcceptable());
+        mvc.perform(put(url).contentType(APPLICATION_JSON).content(update).accept("text/plain"))
+                .andExpect(status().isNotAcceptable());
         String cacheKey = path.substring(path.lastIndexOf('/') + 1) + "::" + id;
         mvc.perform(get(url))
                 .andExpect(status().isOk())
