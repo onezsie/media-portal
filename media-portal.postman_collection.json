@@ -1,0 +1,281 @@
+{
+  "info": {
+    "name": "Медиапортал",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "articleId",
+      "value": ""
+    },
+    {
+      "key": "videoId",
+      "value": ""
+    },
+    {
+      "key": "podcastId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Статьи",
+      "item": [
+        {
+          "name": "Создать статью",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/articles",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Как снимали первый фильм\",\n  \"body\": \"Съёмки прошли в Екатеринбурге.\",\n  \"author\": \"Мария\",\n  \"publicationDate\": \"2026-12-10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"articleId\", pm.response.code === 201 ? pm.response.json().id : \"\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Получить список",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/articles"
+          }
+        },
+        {
+          "name": "Получить статью по ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/articles/{{articleId}}"
+          }
+        },
+        {
+          "name": "Изменить статью",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/articles/{{articleId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Съёмки фильма в Екатеринбурге\",\n  \"body\": \"Финальную сцену сняли на набережной.\",\n  \"author\": \"Мария\",\n  \"publicationDate\": \"2026-12-11\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Видео",
+      "item": [
+        {
+          "name": "Создать видео",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/videos",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Трейлер\",\n  \"url\": \"https://example.org/trailer.mp4\",\n  \"durationSeconds\": 90\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"videoId\", pm.response.code === 201 ? pm.response.json().id : \"\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Получить список",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/videos"
+          }
+        },
+        {
+          "name": "Получить видео по ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/videos/{{videoId}}"
+          }
+        },
+        {
+          "name": "Изменить видео",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/videos/{{videoId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Второй трейлер\",\n  \"url\": \"https://example.org/trailer2.mp4\",\n  \"durationSeconds\": 120\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Подкасты",
+      "item": [
+        {
+          "name": "Создать подкаст",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/podcasts",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"О кино\",\n  \"episodes\": [\n    {\n      \"episodeNumber\": 1,\n      \"title\": \"Как пишут сценарии\",\n      \"audioUrl\": \"https://example.org/1.mp3\",\n      \"durationSeconds\": 600\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"podcastId\", pm.response.code === 201 ? pm.response.json().id : \"\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Получить список",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/podcasts"
+          }
+        },
+        {
+          "name": "Получить подкаст по ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/podcasts/{{podcastId}}"
+          }
+        },
+        {
+          "name": "Изменить подкаст",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/podcasts/{{podcastId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Как снимают кино\",\n  \"episodes\": [\n    {\n      \"episodeNumber\": 1,\n      \"title\": \"Как пишут сценарии\",\n      \"audioUrl\": \"https://example.org/1.mp3\",\n      \"durationSeconds\": 600\n    },\n    {\n      \"episodeNumber\": 2,\n      \"title\": \"Звук на площадке\",\n      \"audioUrl\": \"https://example.org/2.mp3\",\n      \"durationSeconds\": 720\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Топ-10 за текущий час",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/popular"
+      }
+    },
+    {
+      "name": "Удаление",
+      "item": [
+        {
+          "name": "Удалить статью",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/articles/{{articleId}}"
+          }
+        },
+        {
+          "name": "Удалить видео",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/videos/{{videoId}}"
+          }
+        },
+        {
+          "name": "Удалить подкаст",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/podcasts/{{podcastId}}"
+          }
+        }
+      ]
+    }
+  ]
+}
